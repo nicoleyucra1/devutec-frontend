@@ -16,6 +16,22 @@ import { useToast } from '../../hooks/useToast'
 import { metricsService } from '../../services/metricsService'
 import { errorMessage } from '../../utils/errorMessage'
 
+// Reporte en PDF: abre «Guardar como PDF» del navegador. Se imprime siempre en modo claro (se ve mejor en papel)
+// y solo el reporte (ver #metricas-reporte en index.css).
+function downloadPdf() {
+  const html = document.documentElement
+  const theme = html.dataset.theme
+  html.dataset.theme = 'light'
+  const restore = () => {
+    if (theme) html.dataset.theme = theme
+    window.removeEventListener('afterprint', restore)
+  }
+  window.addEventListener('afterprint', restore)
+  window.print()
+}
+
+const TODAY = new Intl.DateTimeFormat('es-PE', { day: 'numeric', month: 'long', year: 'numeric' })
+
 const TABS = [
   { key: 'panel', label: 'Panel' },
   { key: 'integrar', label: 'Cómo integrarlo' },
@@ -132,6 +148,15 @@ export default function ContractMetrics() {
           <p className="text-[11px] font-semibold tracking-[0.13em] text-muted">MÉTRICAS DE LA WEB</p>
           <h1 className="mt-2 text-[32px] font-semibold leading-tight tracking-[-0.02em]">{contract.data.projectTitle}</h1>
         </div>
+        {tab === 'panel' && data.integrated && !data.access.locked && (
+          <button
+            type="button"
+            onClick={downloadPdf}
+            className="ml-auto rounded-full border border-line bg-surface px-4 py-2 text-sm font-semibold transition hover:border-ink print:hidden"
+          >
+            Descargar PDF
+          </button>
+        )}
         <div role="tablist" aria-label="Secciones de métricas" className="flex rounded-full border border-line bg-surface p-1">
           {TABS.map((item) => (
             <button
@@ -148,7 +173,13 @@ export default function ContractMetrics() {
         </div>
       </header>
 
-      <div className="mt-6 grid gap-4" role="tabpanel">
+      <div id="metricas-reporte" className="mt-6 grid gap-4" role="tabpanel">
+        {/* Solo en el PDF: de qué es el reporte y cuándo se generó */}
+        <div className="hidden print:block">
+          <p className="text-xs font-semibold tracking-[0.13em]">DEVUTEC · REPORTE DE MÉTRICAS DE LA WEB</p>
+          <h1 className="mt-1 text-2xl font-semibold">{contract.data.projectTitle}</h1>
+          <p className="text-sm">Generado el {TODAY.format(new Date())}</p>
+        </div>
         {tab === 'integrar' ? (
           <IntegrationGuide contractId={id} data={data} isClient={isClient} freelancerName={freelancerName} onIntegrated={onIntegrated} />
         ) : (
@@ -167,17 +198,20 @@ export default function ContractMetrics() {
               <MetricsPanel data={data} isClient={isClient} freelancerName={freelancerName} onShowGuide={() => goTo('integrar')} />
             )}
 
+            {/* En el PDF va el reporte Pro si lo tiene; si no, el aviso para contratarlo no se imprime */}
             {data.integrated && (
-              <ProReport
-                contractId={id}
-                isPro={data.access.plan === 'PRO'}
-                isClient={isClient}
-                onUpgrade={() => planRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-              />
+              <div className={data.access.plan === 'PRO' ? '' : 'print:hidden'}>
+                <ProReport
+                  contractId={id}
+                  isPro={data.access.plan === 'PRO'}
+                  isClient={isClient}
+                  onUpgrade={() => planRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                />
+              </div>
             )}
 
             {isClient && (
-              <div ref={planRef}>
+              <div ref={planRef} className="print:hidden">
                 <PlanCard
                   access={data.access}
                   integrated={data.integrated}
@@ -189,7 +223,7 @@ export default function ContractMetrics() {
             )}
 
             {isClient && (
-              <p className="text-center text-xs text-muted">
+              <p className="text-center text-xs text-muted print:hidden">
                 ¿Ya no quieres medir tu web?{' '}
                 <button type="button" onClick={() => setConfirmDisable(true)} className="font-semibold text-error underline underline-offset-2">
                   Desactivar y borrar mis datos
