@@ -1,0 +1,3 @@
+# DEVUTEC: los buscadores pueden indexar la web pública
+User-agent: *
+Allow: /
