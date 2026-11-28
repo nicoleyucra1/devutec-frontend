@@ -9,6 +9,8 @@ import PersonCard from '../../components/contracts/PersonCard'
 import CoordinateCard from '../../components/contracts/CoordinateCard'
 import ProjectAssetsCard from '../../components/assets/ProjectAssetsCard'
 import StageGuideCard from '../../components/contracts/StageGuideCard'
+import RehireCard from '../../components/rehire/RehireCard'
+import CertificateCard from '../../components/rehire/CertificateCard'
 import ChatCard from '../../components/contracts/ChatCard'
 import StagesCard from '../../components/contracts/StagesCard'
 import QualityCard from '../../components/contracts/QualityCard'
@@ -635,6 +637,14 @@ export default function ContractDetail() {
           {/* Proyectos web: acceso al panel de visitas y pedidos (y a «Cómo integrarlo» para el estudiante) */}
           {(isClient || isFreelancer) && contract.status !== 'CANCELLED' && (
             <MetricsLinkCard contractId={contract.id} isClient={isClient} />
+          )}
+
+          {/* Trabajo terminado: certificado verificable y, para el cliente, volver a contratar */}
+          {contract.status === 'CONFIRMED' && (isClient || isFreelancer) && (
+            <CertificateCard contractId={contract.id} isClient={isClient} />
+          )}
+          {contract.status === 'CONFIRMED' && isClient && (
+            <RehireCard freelancerUserId={contract.freelancerUserId} freelancerName={contract.freelancerName} />
           )}
 
           {contract.status === 'CONFIRMED' && (isClient || isFreelancer) && (

@@ -15,6 +15,10 @@ export const projectShape = PropTypes.shape({
   id: idType.isRequired,
   // El cliente pidió métricas DEVUTEC (el estudiante lo ve antes de postular)
   metricsRequested: PropTypes.bool,
+  invitationStatus: PropTypes.string,
+  invitedFreelancerUserId: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
+  invitedFreelancerName: PropTypes.string,
+  inviteExpiresAt: PropTypes.string,
   title: PropTypes.string,
   description: PropTypes.string,
   status: PropTypes.string,

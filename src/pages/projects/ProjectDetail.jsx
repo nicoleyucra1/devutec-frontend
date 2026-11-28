@@ -1,3 +1,4 @@
+import InvitationBanner from '../../components/rehire/InvitationBanner'
 import PropTypes from 'prop-types'
 import { useParams } from 'react-router-dom'
 import MoneyAmount from '../../components/contracts/MoneyAmount'
@@ -176,6 +177,8 @@ export default function ProjectDetail() {
               </div>
               <h1 className="mb-2 mt-[18px] text-[40px] font-semibold leading-[1.02] tracking-[-0.045em] md:text-[57px]">{project.title}</h1>
               <p className="text-muted">{byline}</p>
+              {/* Volver a contratar: 48 horas solo para el estudiante invitado */}
+              <InvitationBanner project={project} viewerId={user?.id} />
             </div>
             <div className="flex flex-col items-start lg:items-end">
               <span className="text-[11px] font-semibold tracking-[0.12em] text-escrow">PRESUPUESTO</span>
