@@ -1,3 +1,4 @@
+import ThemeToggle from './ThemeToggle'
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
@@ -163,6 +164,7 @@ export default function Navbar() {
         </nav>
 
         <div className="ml-auto hidden items-center gap-4 lg:flex">
+          <ThemeToggle />
           {user.rol === 'CLIENT' && (
             <ButtonLink to="/projects/new" className="min-h-10 px-4">
               Publicar proyecto
@@ -210,6 +212,7 @@ export default function Navbar() {
         <span className="ml-auto rounded-full border border-line px-2.5 py-1 text-xs font-medium text-muted lg:hidden">
           {ROLE_LABELS[user.rol] ?? user.rol}
         </span>
+        <ThemeToggle className="ml-2 lg:hidden" />
         <button
           type="button"
           onClick={() => setMobileOpen((open) => !open)}
