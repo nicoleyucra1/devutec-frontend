@@ -9,6 +9,7 @@ import PersonCard from '../../components/contracts/PersonCard'
 import CoordinateCard from '../../components/contracts/CoordinateCard'
 import ProjectAssetsCard from '../../components/assets/ProjectAssetsCard'
 import StageGuideCard from '../../components/contracts/StageGuideCard'
+import ChatCard from '../../components/contracts/ChatCard'
 import StagesCard from '../../components/contracts/StagesCard'
 import QualityCard from '../../components/contracts/QualityCard'
 import TermsDialog from '../../components/contracts/TermsDialog'
@@ -538,6 +539,16 @@ export default function ContractDetail() {
               stage={currentStage}
               isClient={isClient}
               freelancerName={contract.freelancerName}
+            />
+          )}
+
+          {/* Chat del contrato: dudas a mitad de una etapa, dentro de DEVUTEC (sin celulares) */}
+          {(isClient || isFreelancer) && (
+            <ChatCard
+              contractId={contract.id}
+              otherName={isClient ? contract.freelancerName : contract.clientName}
+              isClient={isClient}
+              closed={contract.status === 'CANCELLED'}
             />
           )}
 
