@@ -1,3 +1,4 @@
+import { STAGE_NAMES, isStandardSplit } from './stageSplit'
 import PropTypes from 'prop-types'
 import ReportButton from '../reports/ReportButton'
 import ProposalExplainer from './ProposalExplainer'
@@ -111,6 +112,20 @@ export default function ProposalCard({ application, budget, selected, canDecide,
       </div>
 
       <p className="flex-1 whitespace-pre-line text-[13px] leading-relaxed text-[#55534e] dark:text-gray-600">“{application.message}”</p>
+      {!isStandardSplit(application.stagePercents) && (
+        <div className="mt-3 rounded-[10px] bg-paper p-3 text-[12px]">
+          <p className="font-semibold">Propone liberar el pago así:</p>
+          <ul className="mt-1 grid grid-cols-2 gap-x-3 gap-y-0.5 text-muted">
+            {STAGE_NAMES.map((name, index) => (
+              <li key={name} className="flex justify-between gap-2">
+                <span className="truncate">{name}</span>
+                <span className="tabular-nums text-ink">{application.stagePercents[index]} %</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-1 text-[11px] text-muted">Cada parte del pago sigue siendo 50 % (con la bolsa de 10 %). Lo estándar es 10/30/40/10.</p>
+        </div>
+      )}
       {/* Si propone otro precio u otro plazo, Cuyi le explica al cliente qué cambia y por qué */}
       {pending && canDecide && proposalChanges(application, budget) && (
         <ProposalExplainer applicationId={application.id} freelancerName={application.freelancerName} />
