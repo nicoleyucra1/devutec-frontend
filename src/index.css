@@ -356,3 +356,29 @@ em {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Reporte de métricas en PDF («Descargar PDF»): se imprime solo el reporte, sin la barra, el menú ni Cuyi */
+@media print {
+  body:has(#metricas-reporte) * {
+    visibility: hidden;
+  }
+  /* Mismo peso que la regla de arriba (por el :has con id), así esta gana por ir después */
+  body:has(#metricas-reporte) #metricas-reporte,
+  body:has(#metricas-reporte) #metricas-reporte * {
+    visibility: visible;
+  }
+  #metricas-reporte {
+    position: absolute;
+    inset: 0 0 auto 0;
+    margin: 0;
+    padding: 0 12mm;
+  }
+  #metricas-reporte article,
+  #metricas-reporte section {
+    break-inside: avoid;
+  }
+  body:has(#metricas-reporte) {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
