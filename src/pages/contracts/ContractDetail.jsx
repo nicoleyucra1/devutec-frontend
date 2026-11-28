@@ -7,6 +7,7 @@ import ContractTimeline from '../../components/contracts/ContractTimeline'
 import MoneyAmount from '../../components/contracts/MoneyAmount'
 import PersonCard from '../../components/contracts/PersonCard'
 import CoordinateCard from '../../components/contracts/CoordinateCard'
+import ProjectAssetsCard from '../../components/assets/ProjectAssetsCard'
 import StageGuideCard from '../../components/contracts/StageGuideCard'
 import StagesCard from '../../components/contracts/StagesCard'
 import QualityCard from '../../components/contracts/QualityCard'
@@ -714,6 +715,8 @@ export default function ContractDetail() {
           />
 
           {(isClient || isFreelancer) && <CoordinateCard contract={contract} isClient={isClient} />}
+
+          {contract.projectId && <ProjectAssetsCard projectId={contract.projectId} />}
 
           <dl className="rounded-2xl border border-line bg-surface p-5 text-[13px]">
             {[

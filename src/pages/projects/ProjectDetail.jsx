@@ -7,6 +7,7 @@ import ClientCard from '../../components/projects/ClientCard'
 import ErrorBox from '../../components/projects/ErrorBox'
 import OwnerPanel from '../../components/projects/OwnerPanel'
 import ProjectStatusBadge from '../../components/projects/ProjectStatusBadge'
+import ProjectAssetsCard from '../../components/assets/ProjectAssetsCard'
 import Breadcrumbs from '../../components/ui/Breadcrumbs'
 import LoadingNotice from '../../components/ui/LoadingNotice'
 import Skeleton from '../../components/ui/Skeleton'
@@ -222,6 +223,12 @@ export default function ProjectDetail() {
                       </li>
                     ))}
                   </ul>
+                </div>
+              )}
+
+              {user && (
+                <div className="border-b border-line py-11">
+                  <ProjectAssetsCard projectId={project.id} canEdit={isOwner && project.status === 'OPEN'} />
                 </div>
               )}
 

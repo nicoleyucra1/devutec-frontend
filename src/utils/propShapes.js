@@ -97,3 +97,14 @@ export const applicationShape = PropTypes.shape({
 
 // Un link de react-router: un texto ('/projects') o un objeto ({ pathname, search })
 export const linkTo = PropTypes.oneOfType([PropTypes.string, PropTypes.object])
+
+// Archivo del negocio que sube el cliente (logo, foto o PDF), ya revisado por el backend
+export const assetShape = PropTypes.shape({
+  id: PropTypes.number.isRequired,
+  kind: PropTypes.oneOf(['IMAGE', 'PDF']).isRequired,
+  fileName: PropTypes.string.isRequired,
+  contentType: PropTypes.string,
+  sizeBytes: PropTypes.number,
+  pages: PropTypes.number,
+  summary: PropTypes.string,
+})

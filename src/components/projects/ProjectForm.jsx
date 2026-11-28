@@ -3,7 +3,8 @@ import { useId, useState } from 'react'
 import Button from '../ui/Button'
 import SkillPicker from '../ui/SkillPicker'
 import { useSkills } from '../../hooks/useSkills'
-import { projectShape } from '../../utils/propShapes'
+import { assetShape, projectShape } from '../../utils/propShapes'
+import AssetUploader from '../assets/AssetUploader'
 import { formatBudget } from '../../utils/format'
 import { formatRate, splitClientTotal } from '../../utils/commission'
 
@@ -169,7 +170,7 @@ FormHelp.propTypes = {
 
 // Formulario de "Publicar proyecto" y "Editar proyecto" (mockup FormularioProyecto).
 // Avisa los errores al intentar enviar y desde ahí los va actualizando mientras se corrigen.
-export default function ProjectForm({ initialProject, draft, saving, serverError, onSubmit, onCancel }) {
+export default function ProjectForm({ initialProject, draft, saving, serverError, onSubmit, onCancel, assets, onAssetsChange }) {
   const id = useId()
   const editing = Boolean(initialProject)
   const [values, setValues] = useState(() => (draft ? fromDraft(draft) : toFormValues(initialProject)))
@@ -350,6 +351,12 @@ export default function ProjectForm({ initialProject, draft, saving, serverError
           </label>
         </Section>
 
+        {!editing && onAssetsChange && (
+          <Section number="05" title="Archivos de tu negocio" help="Opcional: ayudan al estudiante a respetar tu marca.">
+            <AssetUploader assets={assets ?? []} onChange={onAssetsChange} />
+          </Section>
+        )}
+
         {serverError && (
           <p role="alert" className="mx-[22px] mt-5 rounded-lg bg-error-light px-3.5 py-2.5 text-sm text-error md:mx-8">
             {serverError}
@@ -394,4 +401,7 @@ ProjectForm.propTypes = {
   serverError: PropTypes.node,
   onSubmit: PropTypes.func.isRequired,
   onCancel: PropTypes.func.isRequired,
+  // Solo al publicar: logo, fotos y PDF del negocio (se unen al proyecto después de crearlo)
+  assets: PropTypes.arrayOf(assetShape),
+  onAssetsChange: PropTypes.func,
 }

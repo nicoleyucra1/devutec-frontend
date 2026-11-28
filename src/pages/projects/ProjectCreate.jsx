@@ -6,6 +6,7 @@ import ProjectForm from '../../components/projects/ProjectForm'
 import Breadcrumbs from '../../components/ui/Breadcrumbs'
 import { useProjectActions } from '../../hooks/useProjectActions'
 import { useToast } from '../../hooks/useToast'
+import { assetService } from '../../services/assetService'
 
 // Publicar proyecto. Por defecto el cliente conversa con el asistente IA, que arma el proyecto;
 // después lo revisa en el formulario ya lleno. También puede llenarlo a mano desde el inicio.
@@ -16,10 +17,19 @@ export default function ProjectCreate() {
   // assistant: conversando · form: formulario (vacío o con el borrador del asistente)
   const [mode, setMode] = useState('assistant')
   const [draft, setDraft] = useState(null)
+  // Logo, fotos y PDF que el cliente adjunta en el chat o en el formulario (la misma lista en los dos)
+  const [assets, setAssets] = useState([])
 
   const handleSubmit = async (project) => {
     try {
       const created = await actions.create(project)
+      if (assets.length > 0) {
+        try {
+          await assetService.attach(created.id, assets.map((asset) => asset.id))
+        } catch {
+          toast.error('Publicaste tu proyecto, pero no pudimos adjuntar tus archivos. Vuelve a subirlos desde el proyecto.')
+        }
+      }
       toast.success('Publicaste tu proyecto. Te avisaremos cuando llegue la primera propuesta.')
       navigate(`/projects/${created.id}`, { replace: true })
     } catch {
@@ -38,7 +48,7 @@ export default function ProjectCreate() {
       <Breadcrumbs items={[{ label: 'Mis proyectos', to: '/my-projects' }, { label: 'Publicar proyecto' }]} />
       <FormHeading kicker="NUEVO PROYECTO" title="Cuéntanos qué necesitas" emphasis="resolver." />
       {mode === 'assistant' ? (
-        <ProjectAssistant onContinue={goToForm} onManual={() => goToForm(null)} />
+        <ProjectAssistant onContinue={goToForm} onManual={() => goToForm(null)} assets={assets} onAssetsChange={setAssets} />
       ) : (
         <ProjectForm
           key={draft ? 'draft' : 'manual'}
@@ -46,6 +56,8 @@ export default function ProjectCreate() {
           saving={actions.saving}
           serverError={actions.error}
           onSubmit={handleSubmit}
+          assets={assets}
+          onAssetsChange={setAssets}
           onCancel={() => (draft ? setMode('assistant') : navigate(-1))}
         />
       )}
