@@ -1,9 +1,15 @@
 import PropTypes from 'prop-types'
+import { useState } from 'react'
 import { MIN_STAGE, PART_TOTALS, STAGE_NAMES } from './stageSplit'
 
 // El estudiante reparte el pago entre las etapas. Al cambiar una etapa, la otra de la misma parte se ajusta
 // sola para que cada parte del pago siga sumando lo mismo (40 % y 50 %, más la bolsa de 10 %).
+// Mientras escribe se guarda el texto tal cual (para poder escribir "15"); se corrige al salir del campo o con
+// las flechitas.
 export default function StageSplitEditor({ value, onChange, idPrefix }) {
+  // Lo que está escribiendo en una etapa: { index, text } o null
+  const [draft, setDraft] = useState(null)
+
   const change = (index, raw) => {
     const part = index < 2 ? 0 : 1
     const total = PART_TOTALS[part]
@@ -33,8 +39,26 @@ export default function StageSplitEditor({ value, onChange, idPrefix }) {
                     min={MIN_STAGE}
                     max={PART_TOTALS[part] - MIN_STAGE}
                     step={5}
-                    value={value[index]}
-                    onChange={(event) => change(index, event.target.value)}
+                    value={draft?.index === index ? draft.text : value[index]}
+                    onChange={(event) => {
+                      const text = event.target.value
+                      // Las flechitas mandan un número completo: se aplica al toque; si escribe, se espera al salir
+                      if (event.nativeEvent?.inputType) setDraft({ index, text })
+                      else change(index, text)
+                    }}
+                    onBlur={() => {
+                      if (draft?.index === index) {
+                        if (draft.text !== '') change(index, draft.text)
+                        setDraft(null)
+                      }
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' && draft?.index === index) {
+                        event.preventDefault()
+                        if (draft.text !== '') change(index, draft.text)
+                        setDraft(null)
+                      }
+                    }}
                     className="h-10 w-full min-w-0 bg-transparent px-2 text-sm tabular-nums outline-none"
                     style={{ outline: 'none' }}
                   />

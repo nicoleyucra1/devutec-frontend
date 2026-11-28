@@ -37,7 +37,7 @@ export const LEGAL_DOCS = {
           'El cliente paga en dos partes y DEVUTEC retiene el dinero en garantía. Pago 1 (50 %): al aceptar la postulación; cubre Descubrimiento, Diseño y la bolsa de emergencia. Pago 2 (50 %): después de aprobar el Diseño; cubre Desarrollo y Entrega final.',
           'El estudiante entrega cada etapa y el cliente la aprueba o pide cambios. El monto de una etapa se libera al estudiante cuando el cliente la aprueba.',
           'Si el pago 2 no se hace dentro del plazo (7 días, salvo que se indique otro), DEVUTEC envía recordatorios y luego cierra el contrato: el estudiante recibe lo de las etapas aprobadas y la bolsa de emergencia, y al cliente se le devuelve lo que no se liberó.',
-          'Si el contrato se cancela, al cliente se le devuelve lo que todavía no se liberó. Si ya había aprobado trabajo, la bolsa de emergencia compensa al estudiante.',
+          'El cliente puede cancelar el contrato mientras no haya aprobado ninguna etapa; en ese caso se le devuelve lo que pagó. Después de aprobar una etapa ya no se puede cancelar: si hay un problema, se escribe a soporte.',
           'La comisión de DEVUTEC (10 %) va incluida en el total que paga el cliente y solo se cobra sobre lo que se libera.',
         ],
       },
