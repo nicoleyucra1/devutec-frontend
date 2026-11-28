@@ -27,10 +27,10 @@
   }
 
   function read(storage, name) {
-    try { return window[storage].getItem(name) } catch (e) { return null }
+    try { return window[storage].getItem(name) } catch { return null }
   }
   function write(storage, name, value) {
-    try { window[storage].setItem(name, value) } catch (e) { /* modo privado: no pasa nada */ }
+    try { window[storage].setItem(name, value) } catch { /* modo privado: no pasa nada */ }
   }
 
   // Identificador al azar de esta visita (Amplitude pide uno por evento). Dura hasta cerrar la pestaña
@@ -47,8 +47,8 @@
   function source() {
     var ref = document.referrer
     if (!ref) return 'directo'
-    var host = ''
-    try { host = new URL(ref).hostname } catch (e) { return 'otro' }
+    var host
+    try { host = new URL(ref).hostname } catch { return 'otro' }
     if (host === location.hostname) return null
     if (/instagram\./.test(host)) return 'instagram'
     if (/facebook\.|fb\./.test(host)) return 'facebook'
@@ -69,7 +69,7 @@
     var text = JSON.stringify(body)
     // text/plain: el navegador lo envía sin preguntar antes al servidor (sin preflight)
     if (navigator.sendBeacon && navigator.sendBeacon(API, new Blob([text], { type: 'text/plain' }))) return
-    try { fetch(API, { method: 'POST', body: text, keepalive: true, headers: { 'Content-Type': 'text/plain' } }) } catch (e) { /* sin red */ }
+    try { fetch(API, { method: 'POST', body: text, keepalive: true, headers: { 'Content-Type': 'text/plain' } }) } catch { /* sin red */ }
   }
 
   function start() {
