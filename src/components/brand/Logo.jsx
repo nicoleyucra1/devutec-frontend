@@ -10,11 +10,16 @@ const TONES = {
   night: { dev: '#f5f3ee', utec: '#d7f25c', text: 'text-[#f5f3ee]', accent: 'text-[#d7f25c]' },
 }
 
-// Lima de la marca y el verde oscuro del degradado (donde las dos piezas se entrelazan), iguales en claro y oscuro
-const LIME = '#c9f15f'
-const DEEP = '#1f6f4a'
+// Colores del degradado: el claro de las piezas y el oscuro donde se entrelazan.
+// "day" sigue al tema (verde hoja en claro, lima en oscuro: ver --color-logo-lime en index.css).
+// "night" es para fondos siempre oscuros, como el footer: siempre lima.
+const MARK = {
+  day: { lime: 'var(--color-logo-lime)', deep: 'var(--color-logo-deep)' },
+  night: { lime: '#c9f15f', deep: '#1f6f4a' },
+}
 
-export function LogoMark({ width = 34 }) {
+export function LogoMark({ width = 34, tone = 'day' }) {
+  const { lime: LIME, deep: DEEP } = MARK[tone] ?? MARK.day
   // Cada logo necesita ids propios para sus degradados (puede haber varios en la página)
   const id = useId().replace(/:/g, '')
   return (
@@ -22,13 +27,13 @@ export function LogoMark({ width = 34 }) {
       <defs>
         {/* La D se oscurece hacia abajo en su brazo derecho, donde entra la U */}
         <linearGradient id={`${id}-d`} gradientUnits="userSpaceOnUse" x1="330" y1="70" x2="470" y2="250">
-          <stop offset="0" stopColor={LIME} />
-          <stop offset="1" stopColor={DEEP} />
+          <stop offset="0" style={{ stopColor: LIME }} />
+          <stop offset="1" style={{ stopColor: DEEP }} />
         </linearGradient>
         {/* La U nace oscura arriba a la izquierda, debajo de la D, y se aclara hacia la curva */}
         <linearGradient id={`${id}-u`} gradientUnits="userSpaceOnUse" x1="180" y1="170" x2="340" y2="340">
-          <stop offset="0" stopColor={DEEP} />
-          <stop offset="1" stopColor={LIME} />
+          <stop offset="0" style={{ stopColor: DEEP }} />
+          <stop offset="1" style={{ stopColor: LIME }} />
         </linearGradient>
       </defs>
       <path d="M0 0H376L472 96V240H352V120H120V360H0Z" fill={`url(#${id}-d)`} stroke={`url(#${id}-d)`} strokeWidth="8" strokeLinejoin="round" />
@@ -50,7 +55,7 @@ export default function Logo({ tone = 'day', className = '', compact = false }) 
   return (
     // El nombre va en mayúsculas (DEVUTEC), como en la app, con un poco más de aire entre letras
     <span className={`inline-flex items-center ${size} font-bold tracking-[-0.01em] ${text} ${className}`}>
-      <LogoMark width={compact ? 28 : 34} />
+      <LogoMark width={compact ? 28 : 34} tone={tone} />
       {/* En pantallas muy angostas (menos de 345 px) queda solo el ícono, y el nombre sigue para lectores de pantalla */}
       <span className={compact ? 'max-[344px]:sr-only' : ''}>
         DEV<span className={accent}>UTEC</span>
@@ -61,6 +66,7 @@ export default function Logo({ tone = 'day', className = '', compact = false }) 
 
 LogoMark.propTypes = {
   width: PropTypes.number,
+  tone: PropTypes.oneOf(['day', 'night']),
 }
 
 Logo.propTypes = {
