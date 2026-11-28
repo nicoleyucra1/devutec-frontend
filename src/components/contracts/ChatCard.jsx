@@ -65,7 +65,7 @@ Explain.propTypes = {
 }
 
 // Chat del contrato: el cliente y el estudiante conversan dentro de DEVUTEC (dudas a mitad de una etapa, avisos).
-// Se actualiza solo cada 5 segundos mientras la pestaña está a la vista. Los celulares, correos y pagos por fuera
+// Se actualiza sola cada 5 segundos mientras la pestaña está a la vista (mensajes nuevos y «Leído»). Los celulares, correos y pagos por fuera
 // los bloquea el backend y el motivo se muestra aquí.
 export default function ChatCard({ contractId, otherName, isClient, closed }) {
   const id = useId()
@@ -75,36 +75,24 @@ export default function ChatCard({ contractId, otherName, isClient, closed }) {
   const [sending, setSending] = useState(false)
   const [error, setError] = useState(null)
   const listRef = useRef(null)
-  const lastId = messages.length ? messages[messages.length - 1].id : null
-  // El último id lo lee el intervalo (que no se vuelve a crear con cada mensaje)
-  const lastIdRef = useRef(null)
-  useEffect(() => {
-    lastIdRef.current = lastId
-  }, [lastId])
   const otherFirst = otherName?.split(' ')[0] ?? (isClient ? 'el estudiante' : 'el cliente')
 
+  // Cada 5 segundos (con la pestaña a la vista) se pide la conversación completa: así llegan los mensajes nuevos y
+  // también se actualiza el «✓✓ Leído» de los propios. Son pocos mensajes por contrato.
   useEffect(() => {
     let active = true
-    const merge = (incoming) =>
-      setMessages((prev) => {
-        const known = new Set(prev.map((message) => message.id))
-        const fresh = incoming.filter((message) => !known.has(message.id))
-        return fresh.length ? [...prev, ...fresh] : prev
-      })
-    chatService
-      .list(contractId)
-      .then((data) => {
-        if (!active) return
-        setMessages(data)
-        setLoaded(true)
-      })
-      .catch(() => active && setLoaded(true))
-    const timer = setInterval(() => {
-      if (document.hidden) return
+    const load = () =>
       chatService
-        .list(contractId, lastIdRef.current)
-        .then((data) => active && merge(data))
-        .catch(() => {})
+        .list(contractId)
+        .then((data) => {
+          if (!active) return
+          setMessages(data)
+          setLoaded(true)
+        })
+        .catch(() => active && setLoaded(true))
+    load()
+    const timer = setInterval(() => {
+      if (!document.hidden) load()
     }, POLL_MS)
     return () => {
       active = false
