@@ -3,6 +3,10 @@ import { useLocation } from 'react-router-dom'
 import EscrowCarousel from '../components/landing/EscrowCarousel'
 import CountUp from '../components/landing/CountUp'
 import HowItWorks from '../components/landing/HowItWorks'
+import MeetCuyi from '../components/landing/MeetCuyi'
+import RubrosMarquee from '../components/landing/RubrosMarquee'
+import FinalCta from '../components/landing/FinalCta'
+import Cuyi from '../components/brand/Cuyi'
 import SiteFooter from '../components/landing/SiteFooter'
 import PublicHeader from '../components/layout/PublicHeader'
 import ButtonLink from '../components/projects/ButtonLink'
@@ -143,7 +147,18 @@ function Hero() {
         </dl>
       </div>
 
-      <EscrowCarousel />
+      {/* Cuyi se asoma sobre la tarjeta del pago y saluda con un globito */}
+      <div className="relative pt-[70px] lg:pt-0">
+        <div className="absolute -top-2 right-3 z-10 flex items-end gap-2 sm:right-8 lg:-top-[92px]">
+          <p className="cuyi-hello mb-12 rounded-2xl rounded-br-sm border border-line bg-surface px-3.5 py-2 text-[13px] font-medium shadow-[0_10px_25px_rgba(14,14,12,0.08)]">
+            ¡Hola! Soy Cuyi. <span className="text-escrow">¿Armamos tu web?</span>
+          </p>
+          <div className="cuyi-float grid h-[92px] w-[92px] place-items-center rounded-[20px] bg-lime shadow-[5px_5px_0_var(--color-ink)]">
+            <Cuyi anim="saluda" px={4.5} />
+          </div>
+        </div>
+        <EscrowCarousel />
+      </div>
     </section>
   )
 }
@@ -310,8 +325,8 @@ function Impact() {
   )
 }
 
-// Página de inicio para quien no inició sesión (mockup "Inicio"): hero con el pago en garantía, cómo funciona con
-// Cuyi, una sección para negocios, otra para estudiantes, cifras y el pie.
+// Página de inicio para quien no inició sesión: hero con Cuyi y el pago en garantía, franja de rubros, Cuyi armando
+// un proyecto en un chat, cómo funciona, una sección para negocios, otra para estudiantes, cifras, cierre y el pie.
 export default function Landing() {
   const { hash } = useLocation()
 
@@ -326,10 +341,13 @@ export default function Landing() {
       <PublicHeader />
       <main>
         <Hero />
+        <RubrosMarquee />
+        <MeetCuyi />
         <HowItWorks />
         <ForBusinesses />
         <ForStudents />
         <Impact />
+        <FinalCta />
       </main>
       <SiteFooter />
     </>

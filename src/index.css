@@ -350,6 +350,59 @@ em {
   animation: chat-hint 5s ease-in-out 1.4s both;
 }
 
+/* Landing: Cuyi flota suave, sus destellos de píxel titilan, el globito de saludo aparece y la franja de rubros corre */
+@keyframes cuyi-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(2deg);
+  }
+}
+
+@keyframes cuyi-spark {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.4) rotate(45deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1) rotate(45deg);
+  }
+}
+
+@keyframes cuyi-hello {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.85);
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.cuyi-float {
+  animation: cuyi-float 4s ease-in-out infinite;
+}
+
+.cuyi-spark {
+  animation: cuyi-spark 1.6s ease-in-out infinite;
+}
+
+.cuyi-hello {
+  transform-origin: bottom right;
+  animation: cuyi-hello 0.6s cubic-bezier(0.34, 1.4, 0.64, 1) 0.9s both;
+}
+
+.marquee {
+  animation: marquee 32s linear infinite;
+}
+
 /* Con "reducir movimiento" todo llega directo a su estado final */
 @media (prefers-reduced-motion: reduce) {
   *,
