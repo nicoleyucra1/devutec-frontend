@@ -23,6 +23,7 @@ const ProjectApplications = lazyPage(() => import('./pages/applications/ProjectA
 const MyContracts = lazyPage(() => import('./pages/contracts/MyContracts'))
 const ContractDetail = lazyPage(() => import('./pages/contracts/ContractDetail'))
 const ContractMetrics = lazyPage(() => import('./pages/contracts/ContractMetrics'))
+const CertificatePage = lazyPage(() => import('./pages/CertificatePage'))
 const MyMetrics = lazyPage(() => import('./pages/metrics/MyMetrics'))
 const EditMyProfile = lazyPage(() => import('./pages/freelancers/EditMyProfile'))
 const FreelancerProfile = lazyPage(() => import('./pages/freelancers/FreelancerProfile'))
@@ -57,6 +58,8 @@ export default function AppRoutes() {
         <Route path="/privacidad" element={<LegalPage doc="privacy" />} />
         {/* Página puente del pago desde la app (pública: en el navegador del celular no hay sesión) */}
         <Route path="/pago-listo" element={<PaymentReturn />} />
+        {/* Certificado verificable: lo abre cualquiera con el link (por ejemplo, desde un CV o LinkedIn) */}
+        <Route path="/certificados/:code" element={<CertificatePage />} />
 
         {/* Requieren sesión */}
         <Route element={<PrivateRoute />}>
