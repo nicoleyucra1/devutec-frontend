@@ -81,6 +81,7 @@ export const freelancerProfileShape = PropTypes.shape({
 
 // Una postulación con lo que agrega useApplicants: el perfil del freelancer y cuántas reseñas tiene
 export const applicationShape = PropTypes.shape({
+  stagePercents: PropTypes.arrayOf(PropTypes.number),
   id: idType.isRequired,
   freelancerName: PropTypes.string,
   freelancerUserId: idType,

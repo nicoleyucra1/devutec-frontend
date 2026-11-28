@@ -5,5 +5,6 @@ export function proposalChanges(application, budget) {
   const deadlineChanged = Boolean(
     application.proposedDeadline && application.projectDeadline && application.proposedDeadline !== application.projectDeadline,
   )
-  return priceChanged || deadlineChanged
+  const splitChanged = Array.isArray(application.stagePercents) && application.stagePercents.join(',') !== '10,30,40,10'
+  return priceChanged || deadlineChanged || splitChanged
 }

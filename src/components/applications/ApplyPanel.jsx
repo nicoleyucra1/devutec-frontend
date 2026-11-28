@@ -1,3 +1,5 @@
+import StageSplitEditor from './StageSplitEditor'
+import { STANDARD_SPLIT, isStandardSplit, splitError } from './stageSplit'
 import { useId, useState } from 'react'
 import PropTypes from 'prop-types'
 import ButtonLink from '../projects/ButtonLink'
@@ -85,6 +87,9 @@ export default function ApplyPanel({ project, application, contract, loading, on
     proposedPrice: project.budget ? String(project.budget) : '',
     proposedDeadline: '',
   })
+  // Reparto del pago por etapas: el estándar, o el que proponga el estudiante
+  const [customSplit, setCustomSplit] = useState(false)
+  const [stageSplit, setStageSplit] = useState(STANDARD_SPLIT)
   const [errors, setErrors] = useState({})
   const [submitError, setSubmitError] = useState(null)
   const [submitting, setSubmitting] = useState(false)
@@ -199,6 +204,10 @@ export default function ApplyPanel({ project, application, contract, loading, on
     setSubmitError(null)
     const found = validate(values)
     setErrors(found)
+    if (customSplit && splitError(stageSplit)) {
+      setSubmitError(splitError(stageSplit))
+      return
+    }
     if (Object.keys(found).length > 0) {
       const firstField = found.message ? 'message' : found.proposedPrice ? 'price' : 'deadline'
       document.getElementById(`${id}-${firstField}`)?.focus()
@@ -212,6 +221,7 @@ export default function ApplyPanel({ project, application, contract, loading, on
         message: values.message.trim(),
         proposedPrice: Number(values.proposedPrice),
         proposedDeadline: values.proposedDeadline,
+        ...(customSplit && !isStandardSplit(stageSplit) ? { stagePercents: stageSplit } : {}),
       })
       setJustSent(true)
       onApplied?.()
@@ -360,6 +370,21 @@ export default function ApplyPanel({ project, application, contract, loading, on
               <strong className="font-semibold">Ojo:</strong> proyectos así suelen tomar {info.weeksMin}{' '}
               {info.weeksMin === 1 ? 'semana' : 'semanas'} o más. Asegúrate de que te alcance el tiempo.
             </p>
+          )}
+        </div>
+
+        <div className="flex flex-col gap-2 text-xs">
+          <label className="flex cursor-pointer items-center gap-2 font-medium">
+            <input type="checkbox" checked={customSplit} onChange={(event) => setCustomSplit(event.target.checked)} className="h-4 w-4 accent-[#0e0e0c]" />
+            Proponer cómo se libera el pago por etapas <span className="font-normal text-muted">(opcional)</span>
+          </label>
+          {customSplit ? (
+            <>
+              <StageSplitEditor value={stageSplit} onChange={setStageSplit} idPrefix={id} />
+              {splitError(stageSplit) && <p className="text-[11px] text-error">{splitError(stageSplit)}</p>}
+            </>
+          ) : (
+            <small className="text-[11px] text-muted">Si no lo cambias: Descubrimiento 10 %, Diseño 30 %, Desarrollo 40 % y Entrega final 10 %.</small>
           )}
         </div>
 
