@@ -1,5 +1,6 @@
 import PropTypes from 'prop-types'
 import { Link } from 'react-router-dom'
+import Cuyi from '../../components/brand/Cuyi'
 import Breadcrumbs from '../../components/ui/Breadcrumbs'
 import EmptyState from '../../components/ui/EmptyState'
 import ErrorState from '../../components/ui/ErrorState'
@@ -35,42 +36,70 @@ function SiteCard({ contract, data }) {
   const label = planLabel(data)
   const summary = data.summary
   const paid = rank(data) === 0
+  const host = data.allowedOrigin?.replace(/^https?:\/\//, '')
   return (
-    <li className={`flex min-w-0 flex-col gap-4 rounded-2xl border bg-surface p-5 ${paid ? 'border-escrow ring-1 ring-escrow' : 'border-line'}`}>
-      <div className="min-w-0">
-        <p className="flex min-w-0 items-center gap-2 text-base font-semibold" title={contract.projectTitle}>
-          {paid && (
-            <span aria-label="Plan activo" title="Plan activo" className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-escrow text-[12px] text-white">
-              ★
-            </span>
-          )}
-          <span className="truncate">{contract.projectTitle}</span>
-        </p>
-        <p className="mt-0.5 truncate text-xs text-muted">{data.allowedOrigin ?? 'La web todavía no envía datos reales'}</p>
-        <span className={`mt-3 inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold ${label.tone}`}>{label.text}</span>
+    <li
+      className={`group relative flex min-w-0 flex-col overflow-hidden rounded-[20px] border bg-surface shadow-[0_14px_40px_rgba(14,14,12,0.05)] transition duration-300 ease-[var(--ease-brand)] hover:-translate-y-1 hover:shadow-[0_24px_55px_rgba(14,14,12,0.1)] ${
+        paid ? 'border-escrow' : 'border-line'
+      }`}
+    >
+      {/* Franja de color: verde con plan pagado, lima en prueba, gris si todavía no hay datos */}
+      <span aria-hidden="true" className={`h-1.5 w-full ${paid ? 'bg-escrow' : data.integrated ? 'bg-lime' : 'bg-line'}`} />
+      <div className="flex flex-1 flex-col gap-5 p-5">
+        <div className="flex min-w-0 items-start gap-3">
+          <span
+            aria-hidden="true"
+            className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl text-base font-semibold ${paid ? 'bg-escrow text-white' : 'bg-soft text-ink'}`}
+          >
+            {(contract.projectTitle ?? '?').trim().charAt(0).toUpperCase()}
+          </span>
+          <div className="min-w-0">
+            <p className="flex min-w-0 items-center gap-1.5 text-base font-semibold leading-snug" title={contract.projectTitle}>
+              <span className="truncate">{contract.projectTitle}</span>
+              {paid && (
+                <span aria-label="Plan activo" title="Plan activo" className="shrink-0 text-[13px] text-escrow">
+                  ★
+                </span>
+              )}
+            </p>
+            <p className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-muted">
+              {data.integrated && <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-escrow" />}
+              {host ?? 'La web todavía no envía datos reales'}
+            </p>
+          </div>
+        </div>
+
+        <span className={`inline-flex w-fit rounded-full px-2.5 py-1 text-[11px] font-semibold ${label.tone}`}>{label.text}</span>
+
+        {summary ? (
+          <dl className="grid grid-cols-3 divide-x divide-line rounded-2xl border border-line">
+            {[
+              ['Visitas', summary.visits],
+              ['Contactos', summary.contacts],
+              ['Pedidos', summary.orders + summary.reservations],
+            ].map(([name, value]) => (
+              <div key={name} className="flex flex-col-reverse items-center gap-0.5 px-2 py-3">
+                <dt className="text-[10px] tracking-[0.04em] text-muted">{name}</dt>
+                <dd className="text-2xl font-semibold tabular-nums tracking-[-0.03em]">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : (
+          data.enabled && (
+            <p className="rounded-xl bg-pending-light px-3 py-2.5 text-xs text-pending">El panel está bloqueado hasta que elijas un plan.</p>
+          )
+        )}
+
+        <Link
+          to={`/contracts/${contract.id}/metricas`}
+          className="mt-auto inline-flex min-h-11 items-center justify-between rounded-xl bg-ink px-4 text-sm font-semibold text-on-ink transition hover:bg-[#292925] dark:hover:bg-[#dedbd3]"
+        >
+          {data.enabled ? 'Ver panel' : 'Activar métricas'}
+          <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1">
+            →
+          </span>
+        </Link>
       </div>
-      {summary ? (
-        <dl className="grid grid-cols-3 gap-2 text-center">
-          {[
-            ['Visitas', summary.visits],
-            ['Contactos', summary.contacts],
-            ['Pedidos y reservas', summary.orders + summary.reservations],
-          ].map(([name, value]) => (
-            <div key={name} className="rounded-xl bg-paper p-2.5">
-              <dt className="text-[10px] text-muted">{name}</dt>
-              <dd className="text-lg font-semibold tabular-nums">{value}</dd>
-            </div>
-          ))}
-        </dl>
-      ) : (
-        data.enabled && <p className="text-xs text-muted">El panel está bloqueado hasta que elijas un plan.</p>
-      )}
-      <Link
-        to={`/contracts/${contract.id}/metricas`}
-        className="mt-auto inline-flex min-h-10 items-center justify-center rounded-[10px] border border-ink px-4 text-sm font-semibold transition hover:bg-ink hover:text-white"
-      >
-        {data.enabled ? 'Ver panel' : 'Activar métricas'}
-      </Link>
     </li>
   )
 }
@@ -85,6 +114,58 @@ SiteCard.propTypes = {
     access: PropTypes.object,
     summary: PropTypes.object,
   }).isRequired,
+}
+
+// Resumen de todas las webs juntas, con Cuyi contando cómo les va. Mientras carga, muestra guiones.
+function Totals({ sites }) {
+  const list = sites ?? []
+  const sum = (pick) => list.reduce((total, { data }) => total + (data.summary ? pick(data.summary) : 0), 0)
+  const visits = sum((s) => s.visits)
+  const contacts = sum((s) => s.contacts)
+  const orders = sum((s) => s.orders + s.reservations)
+  const ready = sites !== null && sites !== undefined
+  const message = !ready
+    ? 'Estoy juntando los números de tus webs…'
+    : contacts > 0
+      ? `¡Bien! Tus webs ya te trajeron ${contacts} ${contacts === 1 ? 'contacto' : 'contactos'} en los últimos 30 días.`
+      : visits > 0
+        ? 'Ya te están visitando. Comparte tu web para que lleguen los primeros contactos.'
+        : 'Cuando tu web reciba su primera visita, aquí verás cómo te va.'
+  return (
+    <div className="relative isolate overflow-hidden rounded-[24px] bg-night p-6 text-white sm:p-7">
+      <span
+        aria-hidden="true"
+        className="absolute inset-0 -z-10 opacity-[0.06] [background-image:linear-gradient(#d7f25c_1px,transparent_1px),linear-gradient(90deg,#d7f25c_1px,transparent_1px)] [background-size:24px_24px]"
+      />
+      <p className="text-[10px] font-semibold tracking-[0.13em] text-[#a6a39c]">TODAS TUS WEBS · ÚLTIMOS 30 DÍAS</p>
+      <dl className="mt-5 grid grid-cols-3 gap-3">
+        {[
+          ['Visitas', visits],
+          ['Contactos', contacts],
+          ['Pedidos', orders],
+        ].map(([name, value]) => (
+          <div key={name} className="flex flex-col-reverse gap-1">
+            <dt className="text-[11px] text-[#a9a7a0]">{name}</dt>
+            <dd className="text-[34px] font-semibold leading-none tabular-nums tracking-[-0.04em] text-lime sm:text-[42px]">
+              {ready ? value : '–'}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <div className="mt-6 flex items-center gap-3 border-t border-white/10 pt-5">
+        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-lime">
+          <Cuyi anim={contacts > 0 ? 'celebra' : 'saluda'} px={2.5} />
+        </span>
+        <p aria-live="polite" className="text-sm leading-snug text-[#dedbd3]">
+          {message}
+        </p>
+      </div>
+    </div>
+  )
+}
+
+Totals.propTypes = {
+  sites: PropTypes.arrayOf(PropTypes.shape({ data: PropTypes.object })),
 }
 
 // "Mis métricas": todas las webs del cliente en un solo lugar. Cada web tiene su propio panel y su propio plan
@@ -109,21 +190,34 @@ export default function MyMetrics() {
   return (
     <main className="mx-auto w-full max-w-[1248px] px-4 pb-20 pt-[45px] md:px-6 md:pt-[70px]">
       <Breadcrumbs items={[{ label: 'Resumen', to: '/' }, { label: 'Mis métricas' }]} />
-      <p className="mt-6 text-[11px] font-semibold tracking-[0.13em]">MÉTRICAS DEVUTEC</p>
-      <h1 className="mt-2 text-[32px] font-semibold tracking-[-0.02em] md:text-[42px]">Tus webs en un solo lugar.</h1>
-      <p className="mt-2 max-w-2xl text-sm text-muted">
-        Cada web tiene su panel y su plan: los 3 primeros meses son gratis desde la primera visita real y después eliges Básico o
-        Pro, por mes y por web. Entra a cada una para ver el detalle o descargar su reporte.
-      </p>
-      <p className="mt-3 max-w-2xl rounded-[10px] bg-escrow-light px-3 py-2 text-xs text-escrow">
-        <strong className="font-semibold">★ Plan activo</strong> aparece arriba. Desde tu segunda web con plan, cada web adicional
-        cuesta 25 % menos: Básico S/ 14 y Pro S/ 29 al mes (en vez de S/ 19 y S/ 39).
-      </p>
+      <section className="mt-6 grid gap-6 lg:grid-cols-[1.1fr_.9fr] lg:items-stretch">
+        <div className="flex flex-col justify-center">
+          <p className="text-[11px] font-semibold tracking-[0.13em]">MÉTRICAS DEVUTEC</p>
+          <h1 className="mt-2 text-[34px] font-semibold leading-[1.02] tracking-[-0.035em] md:text-[48px]">
+            Tus webs, <em className="text-escrow">en un solo lugar.</em>
+          </h1>
+          <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted">
+            Cada web tiene su panel y su plan: los 3 primeros meses son gratis desde la primera visita real y después eliges
+            Básico o Pro, por mes y por web. Entra a cada una para ver el detalle o descargar su reporte.
+          </p>
+          <ul className="mt-5 flex flex-wrap gap-2 text-[11px]">
+            <li className="rounded-full border border-line bg-surface px-3 py-1.5">
+              <strong className="font-semibold">Básico</strong> S/ 19 al mes
+            </li>
+            <li className="rounded-full border border-line bg-surface px-3 py-1.5">
+              <strong className="font-semibold">Pro</strong> S/ 39 al mes
+            </li>
+            <li className="rounded-full bg-lime px-3 py-1.5 text-night">
+              <strong className="font-semibold">−25 %</strong> desde tu segunda web con plan (S/ 14 y S/ 29)
+            </li>
+          </ul>
+        </div>
+        <Totals sites={sites.data} />
+      </section>
 
       <div className="mt-10">
         {sites.loading ? (
           <>
-            <p className="text-sm text-muted">Cargando tus métricas…</p>
             <LoadingNotice loading what="tus métricas" />
           </>
         ) : sites.error ? (
@@ -134,7 +228,7 @@ export default function MyMetrics() {
             message="Cuando publiques un proyecto web, marca «Quiero ver cuántas personas visitan mi web». El estudiante las deja instaladas y aquí verás todas tus webs."
           />
         ) : (
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {sites.data.map(({ contract, data }) => (
               <SiteCard key={contract.id} contract={contract} data={data} />
             ))}

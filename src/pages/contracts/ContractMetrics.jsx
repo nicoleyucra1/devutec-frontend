@@ -80,6 +80,21 @@ export default function ContractMetrics() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [returned, sessionId, id])
 
+  // Panel en vivo: con la web conectada, se vuelve a pedir cada 10 segundos mientras la pestaña está a la vista,
+  // así un clic en la web se ve en el panel sin recargar
+  const live = tab === 'panel' && Boolean(data?.integrated)
+  useEffect(() => {
+    if (!live) return undefined
+    const timer = setInterval(() => {
+      if (document.visibilityState !== 'visible') return
+      metricsService
+        .get(id)
+        .then(setFresh)
+        .catch(() => {})
+    }, 10000)
+    return () => clearInterval(timer)
+  }, [live, id])
+
   const run = async (kind, request, success) => {
     setBusy(kind)
     try {
