@@ -382,3 +382,29 @@ em {
     -webkit-print-color-adjust: exact;
   }
 }
+
+/* Botón de sol y luna: el tema nuevo entra como un círculo desde el botón (ThemeToggle) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Las estrellitas de la luna titilan suave */
+@keyframes tema-titilar {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.tema-estrella {
+  animation: tema-titilar 2.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tema-estrella {
+    animation: none;
+  }
+}

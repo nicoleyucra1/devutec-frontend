@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Logo from '../brand/Logo'
+import ThemeToggle from './ThemeToggle'
 import ButtonLink from '../projects/ButtonLink'
 
 // Secciones de la landing; se enlazan por su id
@@ -40,6 +41,8 @@ export default function PublicHeader() {
         </nav>
         {/* En celular también se puede ingresar: antes solo se veía «Crear cuenta» */}
         <div className="flex items-center gap-1 justify-self-end sm:gap-3">
+          {/* En pantallas muy angostas no entra junto a Ingresar y Regístrate: ahí sigue el tema del sistema */}
+          <ThemeToggle className="max-[419px]:hidden" />
           <Link to="/login" className="whitespace-nowrap p-2 text-[13px] font-semibold sm:p-2.5">
             Ingresar
           </Link>
